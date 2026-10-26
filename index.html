@@ -1,0 +1,429 @@
+```html
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kuis Minna no Nihongo Bab 1-5</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #f0f5ff;
+  margin: 0;
+  padding: 20px;
+  color: #26324a;
+}
+
+.container {
+  max-width: 800px;
+  margin: auto;
+  background: white;
+  padding: 25px;
+  border-radius: 18px;
+  box-shadow: 0 5px 20px #00000012;
+}
+
+.header {
+  text-align: center;
+  background: #3155a6;
+  color: white;
+  padding: 25px;
+  border-radius: 14px;
+}
+
+.header h1 {
+  margin-top: 0;
+  font-size: 26px;
+}
+
+.progress {
+  background: #e2e8f0;
+  height: 10px;
+  border-radius: 20px;
+  margin-top: 20px;
+  overflow: hidden;
+}
+
+#bar {
+  background: #f7c948;
+  width: 0%;
+  height: 100%;
+  transition: 0.3s;
+}
+
+.question {
+  padding: 18px;
+  margin: 20px 0;
+  border: 1px solid #dce4f3;
+  border-radius: 12px;
+}
+
+.question h3 {
+  margin-top: 0;
+  font-size: 17px;
+}
+
+.option {
+  display: block;
+  background: #f5f7fc;
+  border: 1px solid #dce4f3;
+  border-radius: 9px;
+  padding: 12px;
+  margin: 9px 0;
+  cursor: pointer;
+}
+
+.option:hover {
+  background: #e8efff;
+}
+
+.option input {
+  margin-right: 9px;
+}
+
+button {
+  border: none;
+  border-radius: 10px;
+  padding: 14px 20px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.submit {
+  background: #3155a6;
+  color: white;
+  width: 100%;
+}
+
+.reset {
+  background: #e6ecf8;
+  color: #26324a;
+  width: 100%;
+  margin-top: 10px;
+}
+
+#result {
+  display: none;
+  padding: 20px;
+  margin-top: 20px;
+  background: #edf8ee;
+  border-radius: 12px;
+}
+
+.explanation {
+  margin-top: 12px;
+  padding: 12px;
+  background: white;
+  border-radius: 8px;
+  line-height: 1.6;
+}
+
+.correct {
+  border-left: 5px solid #269653;
+}
+
+.incorrect {
+  border-left: 5px solid #df4b4b;
+}
+
+footer {
+  text-align: center;
+  font-size: 12px;
+  color: #718096;
+  margin-top: 25px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <div class="header">
+    <h1>🇯🇵 MINNA NO NIHONGO I</h1>
+    <h2>Latihan Bab 1–5</h2>
+    <p>日本語の練習 — Latihan Bahasa Jepang</p>
+    <p>20 Soal Pilihan Ganda</p>
+  </div>
+
+  <p><b>Petunjuk:</b> Pilih satu jawaban yang paling tepat untuk setiap soal.</p>
+
+  <div class="progress">
+    <div id="bar"></div>
+  </div>
+
+  <p id="counter">Sudah dijawab: 0/20</p>
+
+  <form id="quiz"></form>
+
+  <button class="submit" type="button" onclick="checkAnswers()">
+    KUMPULKAN JAWABAN
+  </button>
+
+  <div id="result"></div>
+
+  <button class="reset" type="button" onclick="resetQuiz()">
+    ULANGI LATIHAN
+  </button>
+
+  <footer>
+    Minna no Nihongo I • Bab 1–5 • Japanese Learning
+  </footer>
+
+</div>
+
+<script>
+const questions = [
+{
+q:"わたしは インドネシアじん（　）。",
+o:["です","ます","でしたか","ません"],
+a:0,
+e:"です digunakan untuk menyatakan identitas atau kewarganegaraan."
+},
+{
+q:"Pertemuan pertama kali: ungkapan yang tepat adalah ....",
+o:["おやすみなさい","はじめまして","いただきます","いってきます"],
+a:1,
+e:"はじめまして digunakan ketika berkenalan untuk pertama kali."
+},
+{
+q:"これは（　）ですか。— ほんです。",
+o:["だれ","どこ","なん","いつ"],
+a:2,
+e:"なん berarti apa dan digunakan untuk menanyakan benda."
+},
+{
+q:"あのひとは（　）ですか。— たなかさんです。",
+o:["どなた","どれ","どこ","いくら"],
+a:0,
+e:"どなた adalah bentuk sopan untuk menanyakan siapa."
+},
+{
+q:"じむしょは（　）ですか。— あそこです。",
+o:["だれ","どこ","なん","いつ"],
+a:1,
+e:"どこ digunakan untuk menanyakan tempat."
+},
+{
+q:"これは わたし（　）ほんです。",
+o:["を","に","の","へ"],
+a:2,
+e:"の menghubungkan pemilik dengan benda yang dimiliki."
+},
+{
+q:"この dan その digunakan untuk ....",
+o:[
+"Menanyakan harga",
+"Menunjukkan benda berdasarkan posisi",
+"Menanyakan waktu",
+"Menyatakan kegiatan lampau"
+],
+a:1,
+e:"この dan その merupakan kata tunjuk yang diikuti kata benda."
+},
+{
+q:"ミラーさんは かいしゃいん（　）。 Bentuk negatif yang tepat adalah ....",
+o:["ではありません","でした","ます","ですか"],
+a:0,
+e:"ではありません merupakan bentuk negatif sopan dari kalimat nominal."
+},
+{
+q:"とけいは（　）ですか。— 3,000えんです。",
+o:["だれ","どこ","いくら","なんじ"],
+a:2,
+e:"いくら digunakan untuk menanyakan harga."
+},
+{
+q:"きょうは なんようびですか。 Artinya ....",
+o:[
+"Hari ini tanggal berapa?",
+"Hari ini hari apa?",
+"Sekarang jam berapa?",
+"Hari ini bulan apa?"
+],
+a:1,
+e:"なんようび digunakan untuk menanyakan nama hari."
+},
+{
+q:"わたしは まいにち 6じ（　）おきます。",
+o:["を","で","に","の"],
+a:2,
+e:"に menandai waktu spesifik, misalnya pukul enam."
+},
+{
+q:"まいあさ 7じに がっこう（　）いきます。",
+o:["を","へ","で","の"],
+a:1,
+e:"へ menandai arah atau tujuan perpindahan."
+},
+{
+q:"まいにち バス（　）かいしゃへ いきます。",
+o:["で","に","を","の"],
+a:0,
+e:"で digunakan untuk menyebut alat transportasi."
+},
+{
+q:"きのう ともだち（　）えいがを みました。",
+o:["へ","と","で","の"],
+a:1,
+e:"と berarti bersama ketika menyebut teman melakukan kegiatan bersama."
+},
+{
+q:"まいばん 11じに（　）。 Pilih kata kerja yang berarti tidur.",
+o:["おきます","ねます","いきます","きます"],
+a:1,
+e:"ねます berarti tidur atau pergi tidur."
+},
+{
+q:"らいしゅう berarti ....",
+o:["Minggu lalu","Minggu ini","Minggu depan","Setiap minggu"],
+a:2,
+e:"らいしゅう berarti minggu depan."
+},
+{
+q:"あした にほん（　）いきます。",
+o:["を","へ","で","の"],
+a:1,
+e:"へ dapat menandai tujuan negara yang akan dikunjungi."
+},
+{
+q:"「きます」の意味はどれですか。",
+o:["Pergi","Pulang","Datang","Tidur"],
+a:2,
+e:"きます berarti datang."
+},
+{
+q:"まいにち 7じに（　）。 Pilih kata kerja yang berarti bangun.",
+o:["ねます","おきます","のみます","みます"],
+a:1,
+e:"おきます berarti bangun."
+},
+{
+q:"にちようびに がっこうへ（　）。 Artinya: Pada hari Minggu saya tidak pergi ke sekolah.",
+o:["いきます","いきません","いきました","いきましょう"],
+a:1,
+e:"いきません merupakan bentuk negatif sopan dari いきます."
+}
+];
+
+const quiz = document.getElementById("quiz");
+
+questions.forEach((item, i) => {
+  const div = document.createElement("div");
+  div.className = "question";
+
+  let html = `<h3>${i+1}. ${item.q}</h3>`;
+
+  item.o.forEach((option, j) => {
+    html += `
+      <label class="option">
+        <input type="radio" name="q${i}" value="${j}">
+        <b>${String.fromCharCode(65+j)}.</b> ${option}
+      </label>
+    `;
+  });
+
+  div.innerHTML = html;
+  quiz.appendChild(div);
+});
+
+quiz.addEventListener("change", () => {
+  let count = 0;
+
+  questions.forEach((_, i) => {
+    if (quiz.querySelector(`input[name="q${i}"]:checked`)) {
+      count++;
+    }
+  });
+
+  document.getElementById("counter").textContent =
+    `Sudah dijawab: ${count}/${questions.length}`;
+
+  document.getElementById("bar").style.width =
+    (count / questions.length * 100) + "%";
+});
+
+function checkAnswers() {
+  let score = 0;
+  let unanswered = 0;
+  const result = document.getElementById("result");
+
+  questions.forEach((item, i) => {
+    const selected = quiz.querySelector(
+      `input[name="q${i}"]:checked`
+    );
+
+    if (!selected) {
+      unanswered++;
+    } else if (Number(selected.value) === item.a) {
+      score++;
+    }
+  });
+
+  if (unanswered > 0) {
+    const lanjut = confirm(
+      `Masih ada ${unanswered} soal yang belum dijawab. Periksa nilai sekarang?`
+    );
+    if (!lanjut) return;
+  }
+
+  let html = `
+    <h2>🎉 Hasil Latihan</h2>
+    <h1>${score}/${questions.length}</h1>
+    <h3>Nilai: ${Math.round(score/questions.length*100)}</h3>
+    <p>Jawaban benar: ${score}</p>
+    <p>Jawaban salah atau kosong: ${questions.length-score}</p>
+    <hr>
+    <h3>Pembahasan</h3>
+  `;
+
+  questions.forEach((item, i) => {
+    const selected = quiz.querySelector(
+      `input[name="q${i}"]:checked`
+    );
+
+    const isCorrect = selected &&
+      Number(selected.value) === item.a;
+
+    const yourAnswer = selected
+      ? item.o[Number(selected.value)]
+      : "Belum dijawab";
+
+    html += `
+      <div class="explanation ${isCorrect ? "correct" : "incorrect"}">
+        <b>Soal ${i+1}</b><br>
+        Jawaban kamu: ${yourAnswer}<br>
+        Jawaban benar: ${item.o[item.a]}<br>
+        Pembahasan: ${item.e}
+      </div>
+    `;
+  });
+
+  result.innerHTML = html;
+  result.style.display = "block";
+  result.scrollIntoView({behavior:"smooth"});
+}
+
+function resetQuiz() {
+  quiz.reset();
+
+  document.getElementById("result").style.display = "none";
+  document.getElementById("result").innerHTML = "";
+  document.getElementById("counter").textContent =
+    "Sudah dijawab: 0/20";
+  document.getElementById("bar").style.width = "0%";
+
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+</script>
+
+</body>
+</html>
+```
